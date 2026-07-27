@@ -30,4 +30,4 @@ if st.button("Ask Tutor"):
             st.success("Tutor Response:")
             st.write(response)
     else:
-        st.warning("Please enter a question.")s
+        st.warning("Please enter a question.")
