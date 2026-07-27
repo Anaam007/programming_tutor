@@ -10,11 +10,11 @@ st.write("Ask any coding or programming question, and get expert help!")
 
 # Initialize Groq LLM using Streamlit Secrets
 api_key = st.secrets["GROQ_API_KEY"]
-llm = ChatGroq(groq_api_key=api_key, model_name="mixtral-8x7b-32768")
+llm = ChatGroq(model="llama-3.3-70b-versatile")
 
 # Create prompt and chain
 prompt = ChatPromptTemplate.from_messages([
-    ("system", "You are an expert programming tutor. Explain coding concepts clearly with examples."),
+    ("system", "You are an expert programming tutor. Explan coding concepts clearly with examples."),
     ("human", "{question}")
 ])
 
