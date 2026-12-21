@@ -9,72 +9,68 @@ from langchain_core.prompts import ChatPromptTemplate, MessagesPlaceholder
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.messages import HumanMessage, AIMessage
 
-st.set_page_config(page_title="Programming Tutor Chatbot", page_icon="💻", layout="centered")
+st.set_page_config(page_title="Programming Tutor Chatbot", layout="centered")
 
 # ------------------------------------------------------------------
-# 0. THEME: mostly black, purple only as an accent
+# 0. THEME: black base with purple accents
 # ------------------------------------------------------------------
 THEME_CSS = """
 <style>
-/* Page background: near-black with a very faint purple glow in the corners */
+/* Page background: mostly black with soft purple glows */
 .stApp {
     background:
-        radial-gradient(circle at 10% 0%, rgba(124, 58, 237, 0.16), transparent 38%),
-        radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.10), transparent 40%),
-        #0a0a0f;
+        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.20) 0%, transparent 38%),
+        radial-gradient(circle at 88% 92%, rgba(168, 85, 247, 0.14) 0%, transparent 42%),
+        #05030a;
     background-attachment: fixed;
-    color: #ececf1;
+    color: #ede9fe;
 }
 header[data-testid="stHeader"] { background: transparent; }
 
-/* Sidebar: slightly lighter black with a thin purple edge */
+/* Sidebar */
 section[data-testid="stSidebar"] {
-    background: #0f0f15;
-    border-right: 1px solid rgba(139, 92, 246, 0.25);
+    background: #0a0614;
+    border-right: 1px solid rgba(168, 85, 247, 0.30);
 }
 
 /* Text */
 .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stMarkdown {
-    color: #ececf1;
+    color: #ede9fe;
 }
 h1 {
-    background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 60%, #a78bfa 100%);
+    background: linear-gradient(90deg, #c084fc, #e879f9, #a78bfa);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 800;
 }
-h2, h3 { color: #f5f3ff !important; }
-[data-testid="stCaptionContainer"], .stApp small { color: #9ca3af !important; }
+h2, h3 { color: #e9d5ff !important; }
 
-/* Chat bubbles: dark cards, thin neutral border */
+/* Chat bubbles */
 [data-testid="stChatMessage"] {
-    background: #14141b;
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 85, 247, 0.28);
+    border-radius: 16px;
     padding: 14px 16px;
     margin-bottom: 10px;
-}
-/* Your messages get a purple accent line on the left */
-[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
-    border-left: 3px solid #8b5cf6;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45);
 }
 
 /* Chat input */
 [data-testid="stBottom"] > div,
 [data-testid="stBottomBlockContainer"] { background: transparent; }
 [data-testid="stChatInput"] {
-    background: #14141b;
-    border: 1px solid rgba(139, 92, 246, 0.45);
+    background: rgba(15, 8, 30, 0.95);
+    border: 1px solid rgba(168, 85, 247, 0.55);
     border-radius: 14px;
 }
 [data-testid="stChatInput"] textarea {
-    color: #ececf1 !important;
+    color: #ede9fe !important;
     background: transparent !important;
 }
 
 /* Buttons */
 .stButton > button, .stDownloadButton > button {
-    background: linear-gradient(90deg, #7c3aed, #8b5cf6);
+    background: linear-gradient(90deg, #6d28d9, #9333ea);
     color: #ffffff;
     border: none;
     border-radius: 10px;
@@ -82,54 +78,50 @@ h2, h3 { color: #f5f3ff !important; }
     transition: all 0.2s ease;
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
-    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
-    box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
+    background: linear-gradient(90deg, #7c3aed, #c026d3);
+    box-shadow: 0 0 14px rgba(168, 85, 247, 0.6);
     color: #ffffff;
 }
 
 /* Dropdowns */
 div[data-baseweb="select"] > div {
-    background: #14141b;
-    border: 1px solid rgba(255, 255, 255, 0.12);
-    color: #ececf1;
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    color: #ede9fe;
     border-radius: 10px;
 }
-div[data-baseweb="select"]:hover > div { border-color: rgba(139, 92, 246, 0.6); }
-div[data-baseweb="select"] span, div[data-baseweb="select"] svg { color: #ececf1; fill: #ececf1; }
-div[data-baseweb="popover"] ul, ul[role="listbox"] { background: #14141b; }
-li[role="option"] { color: #ececf1; }
-li[role="option"]:hover { background: rgba(139, 92, 246, 0.25); }
+div[data-baseweb="select"] span, div[data-baseweb="select"] svg { color: #ede9fe; fill: #ede9fe; }
+div[data-baseweb="popover"] ul, ul[role="listbox"] { background: #120a22; }
+li[role="option"] { color: #ede9fe; }
+li[role="option"]:hover { background: rgba(168, 85, 247, 0.30); }
 
 /* Info / alert boxes */
 div[data-testid="stAlert"] {
-    background: rgba(139, 92, 246, 0.08);
-    border: 1px solid rgba(139, 92, 246, 0.30);
+    background: rgba(124, 58, 237, 0.12);
+    border: 1px solid rgba(168, 85, 247, 0.40);
     border-radius: 12px;
-    color: #ececf1;
+    color: #ede9fe;
 }
 
 /* Expanders */
 div[data-testid="stExpander"] {
-    background: #101016;
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(168, 85, 247, 0.28);
     border-radius: 12px;
 }
 
 /* Code blocks */
 pre, code, [data-testid="stCode"] {
-    background: #0d0d12 !important;
+    background: #07030f !important;
     border-radius: 10px;
 }
-pre { border: 1px solid rgba(255, 255, 255, 0.08); }
-code { color: #ddd6fe; }
-
-/* Divider lines */
-hr { border-color: rgba(255, 255, 255, 0.08) !important; }
+pre { border: 1px solid rgba(168, 85, 247, 0.30); }
+code { color: #e9d5ff; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 8px; }
-::-webkit-scrollbar-track { background: #0a0a0f; }
+::-webkit-scrollbar-thumb { background: #6d28d9; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #0a0414; }
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
@@ -306,7 +298,7 @@ def stream_answer(inputs):
 # ------------------------------------------------------------------
 # 4. UI
 # ------------------------------------------------------------------
-st.title("💻 Programming Tutor Chatbot")
+st.title("Programming Tutor Chatbot")
 st.caption("Ask any coding question. Get clear explanations, debugging help, practice and interview prep.")
 
 with st.sidebar:
