@@ -12,64 +12,69 @@ from langchain_core.messages import HumanMessage, AIMessage
 st.set_page_config(page_title="Programming Tutor Chatbot", page_icon="💻", layout="centered")
 
 # ------------------------------------------------------------------
-# 0. THEME: purple + black
+# 0. THEME: mostly black, purple only as an accent
 # ------------------------------------------------------------------
 THEME_CSS = """
 <style>
-/* Page background */
+/* Page background: near-black with a very faint purple glow in the corners */
 .stApp {
-    background: linear-gradient(135deg, #000000 0%, #12061f 40%, #3b0f70 75%, #6d28d9 100%);
+    background:
+        radial-gradient(circle at 10% 0%, rgba(124, 58, 237, 0.16), transparent 38%),
+        radial-gradient(circle at 100% 100%, rgba(124, 58, 237, 0.10), transparent 40%),
+        #0a0a0f;
     background-attachment: fixed;
-    color: #f3e8ff;
+    color: #ececf1;
 }
 header[data-testid="stHeader"] { background: transparent; }
 
-/* Sidebar */
+/* Sidebar: slightly lighter black with a thin purple edge */
 section[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #05020c 0%, #1e0a3c 100%);
-    border-right: 1px solid rgba(168, 85, 247, 0.35);
-    box-shadow: 4px 0 24px rgba(124, 58, 237, 0.25);
+    background: #0f0f15;
+    border-right: 1px solid rgba(139, 92, 246, 0.25);
 }
 
 /* Text */
 .stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stMarkdown {
-    color: #f3e8ff;
+    color: #ececf1;
 }
 h1 {
-    background: linear-gradient(90deg, #c084fc, #f0abfc, #a78bfa);
+    background: linear-gradient(90deg, #ffffff 0%, #c4b5fd 60%, #a78bfa 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     font-weight: 800;
 }
-h2, h3 { color: #e9d5ff !important; }
+h2, h3 { color: #f5f3ff !important; }
+[data-testid="stCaptionContainer"], .stApp small { color: #9ca3af !important; }
 
-/* Chat bubbles */
+/* Chat bubbles: dark cards, thin neutral border */
 [data-testid="stChatMessage"] {
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(168, 85, 247, 0.30);
-    border-radius: 16px;
+    background: #14141b;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 14px;
     padding: 14px 16px;
     margin-bottom: 10px;
-    backdrop-filter: blur(6px);
-    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+/* Your messages get a purple accent line on the left */
+[data-testid="stChatMessage"]:has([data-testid="stChatMessageAvatarUser"]) {
+    border-left: 3px solid #8b5cf6;
 }
 
 /* Chat input */
 [data-testid="stBottom"] > div,
 [data-testid="stBottomBlockContainer"] { background: transparent; }
 [data-testid="stChatInput"] {
-    background: rgba(20, 8, 40, 0.85);
-    border: 1px solid rgba(168, 85, 247, 0.6);
+    background: #14141b;
+    border: 1px solid rgba(139, 92, 246, 0.45);
     border-radius: 14px;
 }
 [data-testid="stChatInput"] textarea {
-    color: #f3e8ff !important;
+    color: #ececf1 !important;
     background: transparent !important;
 }
 
 /* Buttons */
 .stButton > button, .stDownloadButton > button {
-    background: linear-gradient(90deg, #7c3aed, #a855f7);
+    background: linear-gradient(90deg, #7c3aed, #8b5cf6);
     color: #ffffff;
     border: none;
     border-radius: 10px;
@@ -77,51 +82,54 @@ h2, h3 { color: #e9d5ff !important; }
     transition: all 0.2s ease;
 }
 .stButton > button:hover, .stDownloadButton > button:hover {
-    background: linear-gradient(90deg, #8b5cf6, #d946ef);
-    box-shadow: 0 0 16px rgba(168, 85, 247, 0.7);
-    transform: translateY(-1px);
+    background: linear-gradient(90deg, #8b5cf6, #a78bfa);
+    box-shadow: 0 0 14px rgba(139, 92, 246, 0.55);
     color: #ffffff;
 }
 
 /* Dropdowns */
 div[data-baseweb="select"] > div {
-    background: rgba(255, 255, 255, 0.07);
-    border: 1px solid rgba(168, 85, 247, 0.5);
-    color: #f3e8ff;
+    background: #14141b;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    color: #ececf1;
     border-radius: 10px;
 }
-div[data-baseweb="select"] span, div[data-baseweb="select"] svg { color: #f3e8ff; fill: #f3e8ff; }
-div[data-baseweb="popover"] ul, ul[role="listbox"] { background: #1a0b2e; }
-li[role="option"] { color: #f3e8ff; }
-li[role="option"]:hover { background: rgba(168, 85, 247, 0.35); }
+div[data-baseweb="select"]:hover > div { border-color: rgba(139, 92, 246, 0.6); }
+div[data-baseweb="select"] span, div[data-baseweb="select"] svg { color: #ececf1; fill: #ececf1; }
+div[data-baseweb="popover"] ul, ul[role="listbox"] { background: #14141b; }
+li[role="option"] { color: #ececf1; }
+li[role="option"]:hover { background: rgba(139, 92, 246, 0.25); }
 
 /* Info / alert boxes */
 div[data-testid="stAlert"] {
-    background: rgba(124, 58, 237, 0.18);
-    border: 1px solid rgba(168, 85, 247, 0.45);
+    background: rgba(139, 92, 246, 0.08);
+    border: 1px solid rgba(139, 92, 246, 0.30);
     border-radius: 12px;
-    color: #f3e8ff;
+    color: #ececf1;
 }
 
 /* Expanders */
 div[data-testid="stExpander"] {
-    background: rgba(255, 255, 255, 0.04);
-    border: 1px solid rgba(168, 85, 247, 0.3);
+    background: #101016;
+    border: 1px solid rgba(255, 255, 255, 0.08);
     border-radius: 12px;
 }
 
 /* Code blocks */
 pre, code, [data-testid="stCode"] {
-    background: #07030f !important;
+    background: #0d0d12 !important;
     border-radius: 10px;
 }
-pre { border: 1px solid rgba(168, 85, 247, 0.35); }
-code { color: #e9d5ff; }
+pre { border: 1px solid rgba(255, 255, 255, 0.08); }
+code { color: #ddd6fe; }
+
+/* Divider lines */
+hr { border-color: rgba(255, 255, 255, 0.08) !important; }
 
 /* Scrollbar */
 ::-webkit-scrollbar { width: 8px; }
-::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 8px; }
-::-webkit-scrollbar-track { background: #0a0414; }
+::-webkit-scrollbar-thumb { background: #4c1d95; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #0a0a0f; }
 </style>
 """
 st.markdown(THEME_CSS, unsafe_allow_html=True)
