@@ -12,6 +12,121 @@ from langchain_core.messages import HumanMessage, AIMessage
 st.set_page_config(page_title="Programming Tutor Chatbot", page_icon="💻", layout="centered")
 
 # ------------------------------------------------------------------
+# 0. THEME: purple + black
+# ------------------------------------------------------------------
+THEME_CSS = """
+<style>
+/* Page background */
+.stApp {
+    background: linear-gradient(135deg, #000000 0%, #12061f 40%, #3b0f70 75%, #6d28d9 100%);
+    background-attachment: fixed;
+    color: #f3e8ff;
+}
+header[data-testid="stHeader"] { background: transparent; }
+
+/* Sidebar */
+section[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #05020c 0%, #1e0a3c 100%);
+    border-right: 1px solid rgba(168, 85, 247, 0.35);
+    box-shadow: 4px 0 24px rgba(124, 58, 237, 0.25);
+}
+
+/* Text */
+.stApp, .stApp p, .stApp li, .stApp label, .stApp span, .stMarkdown {
+    color: #f3e8ff;
+}
+h1 {
+    background: linear-gradient(90deg, #c084fc, #f0abfc, #a78bfa);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800;
+}
+h2, h3 { color: #e9d5ff !important; }
+
+/* Chat bubbles */
+[data-testid="stChatMessage"] {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(168, 85, 247, 0.30);
+    border-radius: 16px;
+    padding: 14px 16px;
+    margin-bottom: 10px;
+    backdrop-filter: blur(6px);
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
+}
+
+/* Chat input */
+[data-testid="stBottom"] > div,
+[data-testid="stBottomBlockContainer"] { background: transparent; }
+[data-testid="stChatInput"] {
+    background: rgba(20, 8, 40, 0.85);
+    border: 1px solid rgba(168, 85, 247, 0.6);
+    border-radius: 14px;
+}
+[data-testid="stChatInput"] textarea {
+    color: #f3e8ff !important;
+    background: transparent !important;
+}
+
+/* Buttons */
+.stButton > button, .stDownloadButton > button {
+    background: linear-gradient(90deg, #7c3aed, #a855f7);
+    color: #ffffff;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+.stButton > button:hover, .stDownloadButton > button:hover {
+    background: linear-gradient(90deg, #8b5cf6, #d946ef);
+    box-shadow: 0 0 16px rgba(168, 85, 247, 0.7);
+    transform: translateY(-1px);
+    color: #ffffff;
+}
+
+/* Dropdowns */
+div[data-baseweb="select"] > div {
+    background: rgba(255, 255, 255, 0.07);
+    border: 1px solid rgba(168, 85, 247, 0.5);
+    color: #f3e8ff;
+    border-radius: 10px;
+}
+div[data-baseweb="select"] span, div[data-baseweb="select"] svg { color: #f3e8ff; fill: #f3e8ff; }
+div[data-baseweb="popover"] ul, ul[role="listbox"] { background: #1a0b2e; }
+li[role="option"] { color: #f3e8ff; }
+li[role="option"]:hover { background: rgba(168, 85, 247, 0.35); }
+
+/* Info / alert boxes */
+div[data-testid="stAlert"] {
+    background: rgba(124, 58, 237, 0.18);
+    border: 1px solid rgba(168, 85, 247, 0.45);
+    border-radius: 12px;
+    color: #f3e8ff;
+}
+
+/* Expanders */
+div[data-testid="stExpander"] {
+    background: rgba(255, 255, 255, 0.04);
+    border: 1px solid rgba(168, 85, 247, 0.3);
+    border-radius: 12px;
+}
+
+/* Code blocks */
+pre, code, [data-testid="stCode"] {
+    background: #07030f !important;
+    border-radius: 10px;
+}
+pre { border: 1px solid rgba(168, 85, 247, 0.35); }
+code { color: #e9d5ff; }
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-thumb { background: #7c3aed; border-radius: 8px; }
+::-webkit-scrollbar-track { background: #0a0414; }
+</style>
+"""
+st.markdown(THEME_CSS, unsafe_allow_html=True)
+
+# ------------------------------------------------------------------
 # 1. KNOWLEDGE BASE: teaching and coding best practices (the "R" in RAG)
 #    Add more entries any time. "modes" and "levels" are optional tags.
 # ------------------------------------------------------------------
