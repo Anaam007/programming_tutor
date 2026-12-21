@@ -1,4 +1,4 @@
 streamlit
-langchain
-langchain-groq
 langchain-core
+langchain-groq
+groq
